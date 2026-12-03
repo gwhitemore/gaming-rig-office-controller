@@ -4,6 +4,8 @@ This started as a home project to explore how to centrally manage the devices co
 
 The idea is simple: **how can I swap between multiple monitors and sound environments with the fewest apps clicked and opened?** Instead of juggling Windows display settings, audio device menus, and separate vendor apps every time I switch from desk work to sim racing or couch/TV gaming, this takes a simple, single-click approach to bring everything into one place.
 
+If you have a sim rig, it also enables **Galactic Racer** controller/wheel mapping and **bass shaker** routing and tuning alongside your regular racing setup.
+
 Built directly against .NET Framework 4.x (`csc.exe`) and the Android SDK without heavy IDE solutions or external package managers.
 
 ---
@@ -108,6 +110,12 @@ Helper batch scripts in the root directory:
 - **`Open_Cockpit_HUD.bat`** — Launches `GamingRigController.exe --hud`.
 - **`Stop_Competing_RGB_Services.bat`** / **`Restore_Vendor_RGB_Services.bat`** — Temporarily stops or restores vendor RGB services so OpenRGB can control hardware cleanly.
 - **`Make_OpenRGB_Sync_Permanent.bat`** — Configures OpenRGB sync persistence and triggers a lighting rescan.
+
+---
+
+## Support & Feedback
+
+This is shared as-is from a personal home setup—no formal support is offered, though feedback, ideas, and issues are always welcome and adjustments may be made over time.
 
 ---
 
