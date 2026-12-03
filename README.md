@@ -108,3 +108,9 @@ Helper batch scripts in the root directory:
 - **`Open_Cockpit_HUD.bat`** — Launches `GamingRigController.exe --hud`.
 - **`Stop_Competing_RGB_Services.bat`** / **`Restore_Vendor_RGB_Services.bat`** — Temporarily stops or restores vendor RGB services so OpenRGB can control hardware cleanly.
 - **`Make_OpenRGB_Sync_Permanent.bat`** — Configures OpenRGB sync persistence and triggers a lighting rescan.
+
+---
+
+## License
+
+This project is open source and available under the [MIT License](LICENSE).
