@@ -54,6 +54,25 @@ Built directly against .NET Framework 4.x (`csc.exe`) and the Android SDK withou
 
 ---
 
+## Dependencies & Background Services
+
+### Lightweight Background Service (`GamingRigController.exe`)
+`GamingRigController.exe` is designed to run quietly as a **lightweight Windows system-tray app** (`--tray` or `StartWithWindows` / `StartMinimizedToTray` in `config.json`), hosting the local HTTP server on port `17500` so profiles, audio, lighting, and the web/Android cockpit respond instantly without opening extra windows.
+
+### Required / Core Drivers & Tools (Depending on Features Used)
+- **[ViGEmBus Driver](https://github.com/nefarius/ViGEmBus)** — **Required** for the **Arcade Wheel Bridge / Galactic Racer** mode (`ArcadeWheelBridge.cs`), which emulates a virtual Xbox 360 controller from your steering wheel and pedals.
+- **[OpenRGB](https://openrgb.org/)** — **Required** for PC RGB control and **Nanoleaf Master Sync** (connects to the OpenRGB SDK server on `127.0.0.1:6742`). Running `Make_OpenRGB_Sync_Permanent.bat` (as Administrator) configures `OpenRGB` as an Automatic Windows service and disables competing vendor RGB services (ASUS Armoury Crate, Razer Chroma, Logitech LampArray, Windows Dynamic Lighting) to prevent conflicts.
+
+### Optional Companion Apps
+Only needed if you use those specific buttons or auto-launchers (paths are configurable in `config.json`):
+- **Fanatec Driver / App** (`Fanatec.exe`) — For Fanatec wheelbases & wheels (e.g., Formula V2.5, CSL GT3).
+- **SimHub** (`SimHubWPF.exe`) — Sim racing dashboards and telemetry.
+- **CrewChief** (`CrewChiefV4.exe`) — Sim racing spotter/engineer.
+- **Elgato Stream Deck** — Optional physical Stream Deck integration (`StreamDeck_MainMode.exe` / `StreamDeck_F1Mode.exe`).
+- **Steam / Spotify** — Used for `steam://` game launch buttons and `spotify:` shortcuts.
+
+---
+
 ## Getting Started
 
 ### 1. Create Your Local Config
