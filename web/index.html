@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="/manifest.json">
+    <title>Cockpit Control Centre</title>
+    <style>
+        :root {
+            --bg-black: #000000;
+            --card-bg: #0c1017;
+            --card-bg-elevated: #131922;
+            --border-dim: #1e2633;
+            --border-bright: #303d52;
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+            --cyan: #00f0ff;
+            --cyan-glow: rgba(0, 240, 255, 0.35);
+            --f1-red: #ff2e2e;
+            --f1-glow: rgba(255, 46, 46, 0.4);
+            --purple: #a855f7;
+            --purple-glow: rgba(168, 85, 247, 0.4);
+            --green: #00e676;
+            --green-glow: rgba(0, 230, 118, 0.35);
+            --amber: #ffb300;
+            --red: #ff334b;
+            --red-glow: rgba(255, 51, 75, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        /* Top Header */
+        header {
+            background: linear-gradient(180deg, #10151f 0%, #06090e 100%);
+            border-bottom: 1px solid var(--border-dim);
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-logo {
+            font-size: 1.15rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            background: linear-gradient(90deg, #00f0ff, #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .ping-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-family: monospace;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: #141b24;
+            color: var(--green);
+            border: 1px solid #1f2a38;
+        }
+
+        .ping-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        /* Profile Switcher Pills */
+        .profile-bar {
+            display: flex;
+            align-items: center;
+            background: #080c12;
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border-dim);
+            gap: 4px;
+        }
+
+        .profile-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 5px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            letter-spacing: 0.3px;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .prof-mode-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            white-space: nowrap;
+            text-transform: uppercase;
+        }
+
+        .prof-mode-sub {
+            font-size: 0.64rem;
+            font-weight: 600;
+            opacity: 0.78;
+            white-space: nowrap;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        .profile-btn:active {
+            transform: scale(0.96);
+        }
+
+        .profile-btn.active-main {
+            background: rgba(0, 240, 255, 0.15);
+            border-color: var(--cyan);
+            color: var(--cyan);
+            box-shadow: 0 0 12px var(--cyan-glow);
+        }
+
+        .profile-btn.active-f1 {
+            background: rgba(255, 46, 46, 0.2);
+            border-color: var(--f1-red);
+            color: #fff;
+            box-shadow: 0 0 12px var(--f1-glow);
+        }
+
+        .profile-btn.active-galactic {
+            background: rgba(168, 85, 247, 0.2);
+            border-color: var(--purple);
+            color: #e9d5ff;
+            box-shadow: 0 0 12px var(--purple-glow);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: #141a24;
+            border: 1px solid var(--border-dim);
+            color: var(--text-muted);
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .icon-btn.active {
+            border-color: var(--green);
+            color: var(--green);
+            background: rgba(0, 230, 118, 0.1);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Hardware Status Ribbon */
+        .hardware-ribbon {
+            background: #080b10;
+            border-bottom: 1px solid var(--border-dim);
+            padding: 6px 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .hw-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .hw-tag span.badge {
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .badge-on {
+            background: rgba(0, 230, 118, 0.18);
+            color: var(--green);
+            border: 1px solid rgba(0, 230, 118, 0.4);
+        }
+
+        .badge-off {
+            background: rgba(139, 148, 158, 0.12);
+            color: var(--text-muted);
+            border: 1px solid rgba(139, 148, 158, 0.25);
+        }
+
+        .badge-warn {
+            background: rgba(255, 179, 0, 0.15);
+            color: var(--amber);
+            border: 1px solid rgba(255, 179, 0, 0.35);
+        }
+
+        /* Main Workspace Grid */
+        main {
+            flex: 1;
+            padding: 16px 18px;
+            display: grid;
+            grid-template-columns: 1fr 1.15fr 1fr;
+            gap: 16px;
+            align-content: start;
+        }
+
+        @media (orientation: portrait), (max-width: 950px) {
+            header {
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 10px 14px;
+            }
+            .profile-bar {
+                order: 3;
+                width: 100%;
+                justify-content: space-around;
+            }
+            main {
+                grid-template-columns: 1fr 1fr;
+                padding: 12px 14px;
+                gap: 12px;
+            }
+            .deck-card {
+                grid-column: span 2;
+            }
+            .deck-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            #viewWheelHud {
+                padding: 10px 12px;
+                gap: 10px;
+            }
+            .hud-top-bar {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                padding: 8px 12px;
+            }
+            .rev-led-bar {
+                order: 2;
+                gap: 4px;
+                padding: 4px 10px;
+                width: 100%;
+                justify-content: center;
+            }
+            .rev-led {
+                width: 12px;
+                height: 12px;
+            }
+            .hud-cluster-row {
+                grid-template-columns: 65px 1fr 65px;
+                gap: 10px;
+                min-height: 420px;
+            }
+            .hud-digital-readout {
+                padding: 6px 10px;
+            }
+            .hud-gear-num {
+                font-size: 2.8rem;
+            }
+            .hud-big-num {
+                font-size: 1.8rem;
+            }
+            .hud-wheel-img {
+                max-width: 85%;
+                max-height: 240px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+            .deck-card {
+                grid-column: span 1;
+            }
+            .deck-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-dim);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-dim);
+            padding-bottom: 8px;
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title-icon {
+            font-size: 1rem;
+        }
+
+        .card-subtext {
+            font-size: 0.72rem;
+            color: var(--cyan);
+            font-family: monospace;
+            max-width: 170px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Interactive Buttons */
+        .btn {
+            background: #141a24;
+            border: 1px solid var(--border-dim);
+            color: var(--text-main);
+            font-size: 0.86rem;
+            font-weight: 700;
+            padding: 12px 14px;
+            border-radius: 9px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.12s ease;
+            text-align: center;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+            filter: brightness(1.2);
+        }
+
+        .btn-cyan {
+            background: rgba(0, 240, 255, 0.12);
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .btn-cyan.active {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 14px var(--cyan-glow);
+        }
+
+        .btn-red {
+            background: rgba(255, 46, 46, 0.15);
+            border-color: var(--f1-red);
+            color: #ff8585;
+        }
+
+        .btn-red.active {
+            background: var(--f1-red);
+            color: #fff;
+            box-shadow: 0 0 14px var(--f1-glow);
+        }
+
+        .btn-purple {
+            background: rgba(168, 85, 247, 0.15);
+            border-color: var(--purple);
+            color: #d8b4fe;
+        }
+
+        .btn-purple.active {
+            background: var(--purple);
+            color: #fff;
+            box-shadow: 0 0 14px var(--purple-glow);
+        }
+
+        .btn-green {
+            background: rgba(0, 230, 118, 0.14);
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .btn-green.active {
+            background: var(--green);
+            color: #000;
+            box-shadow: 0 0 14px var(--green-glow);
+        }
+
+        .btn-amber {
+            background: rgba(255, 179, 0, 0.15);
+            border-color: var(--amber);
+            color: #ffca28;
+        }
+
+        .btn-amber.active {
+            background: var(--amber);
+            color: #000;
+            box-shadow: 0 0 14px rgba(255, 179, 0, 0.4);
+        }
+
+        .scene-select {
+            width: 100%;
+            background: #141a24;
+            border: 1px solid var(--border-dim);
+            color: var(--text-main);
+            font-size: 0.86rem;
+            font-weight: 700;
+            padding: 10px 14px;
+            border-radius: 9px;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="%238fa0b5" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        .scene-select:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 12px var(--cyan-glow);
+        }
+
+        .scene-select option {
+            background: #0f131a;
+            color: #fff;
+            padding: 8px;
+        }
+
+        /* Master Volume Bar */
+        .volume-control-box {
+            background: #090d13;
+            border: 1px solid var(--border-dim);
+            border-radius: 9px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .volume-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .volume-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .vol-btn {
+            background: #19212d;
+            border: 1px solid var(--border-dim);
+            color: var(--text-main);
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .vol-btn:active {
+            transform: scale(0.93);
+            background: #253142;
+        }
+
+        .volume-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 4px;
+            background: #1c2533;
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan-glow);
+            cursor: pointer;
+        }
+
+        /* Spotify & Media Player Widget */
+        .media-widget {
+            background: #090e16;
+            border: 1px solid var(--border-dim);
+            border-radius: 9px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .media-widget.playing {
+            border-color: #1DB954;
+            box-shadow: 0 0 14px rgba(29, 185, 84, 0.25);
+        }
+
+        .media-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .media-brand {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #1DB954;
+            letter-spacing: 0.5px;
+        }
+
+        .media-badge {
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 12px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .media-badge.badge-playing {
+            background: rgba(29, 185, 84, 0.2);
+            color: #1DB954;
+            border: 1px solid #1DB954;
+        }
+
+        .media-badge.badge-paused {
+            background: rgba(255, 170, 0, 0.15);
+            color: #ffaa00;
+            border: 1px solid rgba(255, 170, 0, 0.4);
+        }
+
+        .media-track-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .media-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .media-artist {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .media-controls {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr 1fr 1fr;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .media-btn {
+            background: #141c28;
+            border: 1px solid var(--border-dim);
+            color: var(--text-main);
+            height: 38px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .media-btn:active {
+            transform: scale(0.95);
+        }
+
+        .media-play-btn {
+            background: #1DB954;
+            border-color: #1DB954;
+            color: #000;
+            font-size: 1.2rem;
+            font-weight: 900;
+        }
+
+        .media-play-btn:hover {
+            box-shadow: 0 0 12px rgba(29, 185, 84, 0.4);
+        }
+
+        .media-app-btn {
+            color: #1DB954;
+            font-size: 0.95rem;
+        }
+
+        /* Dual Microphone Large Touch Cards */
+        .mics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .mic-card {
+            background: #0a0e14;
+            border: 2px solid var(--border-dim);
+            border-radius: 10px;
+            padding: 14px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+
+        .mic-card:active {
+            transform: scale(0.96);
+        }
+
+        .mic-card.live {
+            border-color: var(--green);
+            background: linear-gradient(180deg, rgba(0, 230, 118, 0.15) 0%, rgba(0, 230, 118, 0.05) 100%);
+            box-shadow: 0 0 16px var(--green-glow);
+        }
+
+        .mic-card.muted {
+            border-color: var(--red);
+            background: linear-gradient(180deg, rgba(255, 51, 75, 0.2) 0%, rgba(255, 51, 75, 0.05) 100%);
+            box-shadow: 0 0 16px var(--red-glow);
+        }
+
+        .mic-card-icon {
+            font-size: 1.6rem;
+        }
+
+        .mic-card-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-transform: uppercase;
+        }
+
+        .mic-card-badge {
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .mic-card.live .mic-card-badge {
+            background: var(--green);
+            color: #000;
+        }
+
+        .mic-card.muted .mic-card-badge {
+            background: var(--red);
+            color: #fff;
+        }
+
+        /* Stream Deck Macro Pad Grid */
+        .deck-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+            flex: 1;
+        }
+
+        @media (min-width: 1400px) {
+            .deck-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .deck-btn {
+            background: #0f141d;
+            border: 2px solid var(--border-dim);
+            border-radius: 10px;
+            color: var(--text-main);
+            padding: 14px 8px;
+            min-height: 72px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.12s ease;
+            text-align: center;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+        }
+
+        .deck-btn:active {
+            transform: scale(0.94);
+            filter: brightness(1.3);
+        }
+
+        .deck-btn-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .deck-btn-has-art {
+            position: relative;
+            overflow: hidden;
+            min-height: 80px;
+            padding: 0 !important;
+            justify-content: flex-end;
+            background-size: cover !important;
+            background-position: center center !important;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+        }
+
+        .deck-btn-has-art:active {
+            transform: scale(0.95);
+        }
+
+        .deck-art-badge {
+            width: 100%;
+            background: rgba(6, 9, 14, 0.88);
+            backdrop-filter: blur(6px);
+            border-top: 1px solid var(--border-dim);
+            padding: 5px 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-sizing: border-box;
+        }
+
+        .deck-art-label {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 1px 4px #000;
+        }
+
+        /* Inline YouTube Mini Player inside Button Box Macro Slot */
+        .deck-btn.yt-mini-card {
+            background: linear-gradient(180deg, #170b0d 0%, #0b0d13 100%);
+            border-color: #ff2b2b;
+            padding: 7px 6px !important;
+            gap: 5px;
+            justify-content: space-between;
+            align-items: stretch;
+            cursor: default;
+            min-width: 0;
+            overflow: hidden;
+            box-shadow: 0 0 12px rgba(255, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.06);
+        }
+
+        .deck-btn.yt-mini-card:active {
+            transform: none;
+            filter: none;
+        }
+
+        .deck-btn.yt-mini-card.playing {
+            border-color: #ff3b3b;
+            box-shadow: 0 0 16px rgba(255, 20, 20, 0.42), inset 0 1px 0 rgba(255,255,255,0.08);
+        }
+
+        .yt-mini-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .yt-mini-brand {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.62rem;
+            font-weight: 900;
+            color: #ff4444;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .yt-mini-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ff2b2b;
+            flex-shrink: 0;
+        }
+
+        .yt-mini-dot.loading {
+            animation: ytPulse 0.9s infinite ease-in-out;
+        }
+
+        .yt-mini-dot.playing {
+            background: #00e676;
+            box-shadow: 0 0 6px #00e676;
+        }
+
+        @keyframes ytPulse {
+            0%, 100% { opacity: 0.35; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .yt-mini-hdr-actions {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+
+        .yt-mini-icon-btn {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.14);
+            color: var(--text-muted);
+            border-radius: 4px;
+            width: 20px;
+            height: 18px;
+            font-size: 0.62rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .yt-mini-icon-btn:active {
+            transform: scale(0.9);
+            color: #fff;
+            border-color: #ff4444;
+        }
+
+        .yt-mini-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-width: 0;
+            text-align: left;
+        }
+
+        .yt-mini-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+
+        .yt-mini-sub {
+            font-size: 0.60rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.15;
+        }
+
+        .yt-mini-controls {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr 1fr;
+            gap: 4px;
+        }
+
+        .yt-mini-seek {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+        }
+
+        .yt-ctrl-btn {
+            background: #171e2b;
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #fff;
+            height: 28px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.1s ease, background 0.12s ease;
+        }
+
+        .yt-ctrl-btn:active {
+            transform: scale(0.92);
+            background: #243045;
+        }
+
+        .yt-ctrl-btn.yt-play-btn {
+            background: #ff1e1e;
+            border-color: #ff4444;
+            color: #fff;
+            font-size: 0.92rem;
+        }
+
+        .yt-ctrl-btn.yt-seek-btn {
+            height: 21px;
+            font-size: 0.60rem;
+            color: var(--text-muted);
+            background: #111722;
+        }
+
+        .yt-ctrl-btn.yt-seek-btn:active {
+            color: #fff;
+        }
+
+        /* Nanoleaf Quick Colors & Pegboard Sidecar Controls */
+        .nl-color-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 5px;
+            margin-top: 6px;
+            padding: 6px 8px;
+            background: #090e16;
+            border: 1px solid var(--border-dim);
+            border-radius: 9px;
+        }
+
+        .nl-swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.18);
+            cursor: pointer;
+            padding: 0;
+            flex-shrink: 0;
+            transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .nl-swatch:active {
+            transform: scale(0.88);
+        }
+
+        .nl-swatch.active {
+            border-color: #fff;
+            box-shadow: 0 0 10px rgba(255,255,255,0.55);
+            transform: scale(1.1);
+        }
+
+        .nl-color-picker-wrap {
+            position: relative;
+            width: 26px;
+            height: 24px;
+            border-radius: 6px;
+            border: 1px solid var(--border-dim);
+            background: conic-gradient(#ff1e00, #ffaa00, #00e676, #00f0ff, #a855f7, #ff1e00);
+            cursor: pointer;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .nl-color-picker-wrap input[type="color"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+        }
+
+        .hw-clickable {
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .hw-clickable:active {
+            transform: scale(0.97);
+            filter: brightness(1.3);
+        }
+
+        /* TV & Room Remote Controls */
+        .tv-keypad {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .vol-pair {
+            display: flex;
+            gap: 6px;
+        }
+
+        .vol-pair .btn {
+            flex: 1;
+            font-size: 1.1rem;
+            padding: 10px;
+        }
+
+        /* Footer Status Bar */
+        footer {
+            background: #06090e;
+            border-top: 1px solid var(--border-dim);
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        .footer-status-text {
+            color: var(--text-main);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 60%;
+        }
+
+        /* Disconnected Alert Banner */
+        #offlineBanner {
+            display: none;
+            background: #b91c1c;
+            color: #fff;
+            padding: 10px 18px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.86rem;
+            animation: pulse 1.5s infinite;
+        }
+        /* View Switcher */
+        .view-switcher-bar {
+            display: flex;
+            background: #080c12;
+            padding: 3px;
+            border-radius: 9px;
+            border: 1px solid var(--border-dim);
+            gap: 3px;
+        }
+
+        .view-tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 6px 13px;
+            border-radius: 7px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.12s ease;
+        }
+
+        .view-tab-btn.active {
+            background: rgba(0, 240, 255, 0.15);
+            border-color: var(--cyan);
+            color: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan-glow);
+        }
+
+        .view-tab-btn.active.tab-hud {
+            background: rgba(168, 85, 247, 0.2);
+            border-color: var(--purple);
+            color: #e9d5ff;
+            box-shadow: 0 0 10px var(--purple-glow);
+        }
+
+        .view-tab-btn.active.tab-simhub {
+            background: rgba(0, 230, 118, 0.2);
+            border-color: var(--green);
+            color: #bbf7d0;
+            box-shadow: 0 0 10px var(--green-glow);
+        }
+
+        /* Wheel HUD View */
+        #viewWheelHud {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            padding: 14px 18px;
+        }
+
+        .hud-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-dim);
+            border-radius: 12px;
+            padding: 8px 16px;
+        }
+
+        .hud-wheel-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--cyan);
+        }
+
+        /* 15 Rev LEDs */
+        .rev-led-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #06090e;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border-dim);
+        }
+
+        .rev-led {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #1c2533;
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: background 0.05s ease, box-shadow 0.05s ease;
+        }
+
+        .rev-led.led-green.active {
+            background: #00e676;
+            box-shadow: 0 0 10px #00e676;
+        }
+
+        .rev-led.led-red.active {
+            background: #ff1e00;
+            box-shadow: 0 0 10px #ff1e00;
+        }
+
+        .rev-led.led-blue.active {
+            background: #00f0ff;
+            box-shadow: 0 0 12px #00f0ff;
+            animation: flash-shift 0.15s infinite alternate;
+        }
+
+        @keyframes flash-shift {
+            from { opacity: 0.3; }
+            to { opacity: 1; }
+        }
+
+        /* Cluster Row */
+        .hud-cluster-row {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 80px 1fr 80px;
+            gap: 14px;
+            align-items: stretch;
+            min-height: 480px;
+        }
+
+        .pedal-gauge-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-dim);
+            border-radius: 12px;
+            padding: 12px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pedal-label {
+            font-size: 0.72rem;
+            font-weight: 900;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .pedal-bar-track {
+            flex: 1;
+            width: 24px;
+            background: #070a0f;
+            border-radius: 12px;
+            border: 1px solid var(--border-dim);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .pedal-bar-fill {
+            width: 100%;
+            border-radius: 12px;
+            transition: height 0.04s linear;
+        }
+
+        .fill-throttle {
+            background: linear-gradient(0deg, #00e676 0%, #00f0ff 100%);
+            box-shadow: 0 0 12px var(--green-glow);
+        }
+
+        .fill-brake {
+            background: linear-gradient(0deg, #ff1e00 0%, #ff8585 100%);
+            box-shadow: 0 0 12px var(--f1-glow);
+        }
+
+        .pedal-val {
+            font-size: 0.8rem;
+            font-family: monospace;
+            font-weight: 800;
+        }
+
+        /* Center Stage */
+        .hud-center-stage {
+            background: var(--card-bg);
+            border: 1px solid var(--border-dim);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            gap: 12px;
+        }
+
+        .hud-digital-readout {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 580px;
+            background: #06090e;
+            border: 1px solid var(--border-dim);
+            border-radius: 12px;
+            padding: 8px 18px;
+        }
+
+        .hud-readout-item {
+            text-align: center;
+        }
+
+        .hud-gear-num {
+            font-size: 3.6rem;
+            font-weight: 900;
+            line-height: 1;
+            color: var(--cyan);
+            text-shadow: 0 0 20px var(--cyan-glow);
+            font-family: monospace;
+        }
+
+        .hud-big-num {
+            font-size: 2.2rem;
+            font-weight: 900;
+            line-height: 1.1;
+            color: #fff;
+            font-family: monospace;
+        }
+
+        .hud-unit {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        /* Wheel Graphic Container */
+        .hud-wheel-display-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 100%;
+            min-height: 250px;
+        }
+
+        .hud-wheel-img {
+            max-width: 500px;
+            max-height: 270px;
+            width: 82%;
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 24px rgba(0,0,0,0.8));
+            transition: transform 0.05s linear;
+        }
+
+        /* Shaker / Rumble Bar */
+        .shaker-meter-box {
+            width: 100%;
+            max-width: 580px;
+            background: #070a0f;
+            border: 1px solid var(--border-dim);
+            border-radius: 8px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .shaker-track {
+            flex: 1;
+            height: 8px;
+            background: #141b24;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .shaker-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #a855f7, #ff1e00);
+            box-shadow: 0 0 10px var(--purple-glow);
+            transition: width 0.05s linear;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Offline Alert -->
+    <div id="offlineBanner">CONNECTING TO PC CONTROLLER... (CHECK WI-FI / USB LINK)</div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-title-box">
+            <div class="header-logo">COCKPIT TOUCH</div>
+            <div class="ping-pill">
+                <div class="ping-dot" id="pingDot"></div>
+                <span id="pingMs">-- ms</span>
+            </div>
+        </div>
+
+        <!-- View Switcher -->
+        <div class="view-switcher-bar">
+            <button class="view-tab-btn active" id="tabDashboard" onclick="switchView('dashboard')">🎛️ Dashboard</button>
+            <button class="view-tab-btn tab-hud" id="tabWheelHud" onclick="switchView('wheelhud')">🏎️ Wheel HUD</button>
+            <button class="view-tab-btn tab-simhub" id="tabSimHub" onclick="switchView('simhub')">📊 SimHub Dash</button>
+        </div>
+
+        <!-- Master Profiles / Rig Screen Modes -->
+        <div class="profile-bar">
+            <button class="profile-btn" id="btnProfMain" onclick="sendAction('/profile/main')" title="49-inch Single Screen Desk Setup">
+                <span class="prof-mode-title">🖥️ Main Screen ONLY</span>
+                <span class="prof-mode-sub">Single 49" Desk</span>
+            </button>
+            <button class="profile-btn" id="btnProfF1" onclick="sendAction('/profile/f1')" title="49-inch + 24-inch Rig HUD">
+                <span class="prof-mode-title">🏎️ F1 Rig Screens</span>
+                <span class="prof-mode-sub">49" + 24" HUD</span>
+            </button>
+            <button class="profile-btn" id="btnProfGalactic" onclick="sendAction('/profile/galactic')" title="Dual Screens + Xbox 360 Wheel Emulator">
+                <span class="prof-mode-title">⚡ Galactic Racer</span>
+                <span class="prof-mode-sub">Dual Screens + Xbox 360</span>
+            </button>
+        </div>
+
+        <div class="header-actions">
+            <button class="icon-btn" id="btnWakeLock" onclick="toggleWakeLock()">
+                <span id="wakeLockIcon">👁</span> Screen Awake: <b id="wakeLockText">ON</b>
+            </button>
+            <button class="icon-btn" id="btnSleepTablet" onclick="sleepTabletScreen()" title="Put tablet screen to sleep">
+                <span>💤</span> Sleep Screen
+            </button>
+        </div>
+    </header>
+
+    <!-- Hardware Status Ribbon -->
+    <div class="hardware-ribbon">
+        <div class="hw-tag">FANATEC DD: <span class="badge badge-off" id="hwFanatec">OFFLINE</span></div>
+        <div class="hw-tag">BASS SHAKER: <span class="badge badge-off" id="hwShaker">OFFLINE</span></div>
+        <div class="hw-tag">STAGE 360: <span class="badge badge-off" id="hwStage">OFFLINE</span></div>
+        <div class="hw-tag hw-clickable" onclick="switchView('simhub')" title="Click to view SimHub on tablet">SIMHUB: <span class="badge badge-off" id="hwSimhub">OFFLINE</span> ▾</div>
+        <div class="hw-tag">XBOX 360 EMU: <span class="badge badge-off" id="hwArcade">OFFLINE</span></div>
+    </div>
+
+    <!-- Main 3-Column Dashboard -->
+    <main id="viewDashboard">
+        <!-- Column 1: Audio & Microphones -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="card-title-icon">🔊</span> AUDIO & COMMS</div>
+                <div class="card-subtext" id="lblActiveAudio">Scanning...</div>
+            </div>
+
+            <!-- Master Volume -->
+            <div class="volume-control-box">
+                <div class="volume-meta">
+                    <span>MASTER VOLUME</span>
+                    <span id="lblVolumePercent">100%</span>
+                </div>
+                <div class="volume-actions">
+                    <button class="vol-btn" onclick="sendAction('/audio/voldown')">−</button>
+                    <input type="range" class="volume-slider" id="volSlider" min="0" max="100" value="100" onchange="setVolumeLevel(this.value)">
+                    <button class="vol-btn" onclick="sendAction('/audio/volup')">+</button>
+                </div>
+            </div>
+
+            <!-- Spotify & Media Player Widget -->
+            <div class="media-widget" id="mediaWidget">
+                <div class="media-header">
+                    <div class="media-brand">
+                        <span class="spotify-logo">🟢</span>
+                        <span id="mediaSourceText">SPOTIFY</span>
+                    </div>
+                    <div class="media-badge badge-paused" id="mediaStatusBadge">STANDBY</div>
+                </div>
+                <div class="media-track-info">
+                    <div class="media-title" id="mediaTitle">Spotify Ready</div>
+                    <div class="media-artist" id="mediaArtist">Tap Play to start music</div>
+                </div>
+                <div class="media-controls">
+                    <button class="media-btn" id="btnMediaPrev" onclick="sendAction('/media/prev')" title="Previous Track">
+                        <span>⏮</span>
+                    </button>
+                    <button class="media-btn media-play-btn" id="btnMediaPlay" onclick="sendAction('/media/playpause')" title="Play / Pause">
+                        <span id="mediaPlayIcon">▶</span>
+                    </button>
+                    <button class="media-btn" id="btnMediaNext" onclick="sendAction('/media/next')" title="Next Track">
+                        <span>⏭</span>
+                    </button>
+                    <button class="media-btn media-app-btn" id="btnMediaOpen" onclick="sendAction('/media/launch')" title="Open Spotify App">
+                        <span>🎵</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Audio Output Buttons -->
+            <button class="btn btn-cyan" id="btnAudioMain" onclick="sendAction('/audio/main')">
+                <span>🔊</span> Creative Stage 360
+            </button>
+
+            <button class="btn btn-purple" id="btnAtmos" onclick="sendAction('/audio/atmos')">
+                <span>🌀</span> Dolby Atmos: <b id="lblAtmosStatus">OFF</b>
+            </button>
+
+            <button class="btn" id="btnWakeSoundbar" onclick="sendAction('/audio/wake')">
+                <span>⚡</span> Wake Stage 360 (Unfreeze)
+            </button>
+
+            <button class="btn btn-red" id="btnAudioF1" onclick="sendAction('/audio/f1')">
+                <span>🔊</span> F1 Rig Speaker (SPDIF Creative)
+            </button>
+
+            <!-- Dual Microphones Large Touch Cards -->
+            <div class="mics-grid">
+                <div class="mic-card" id="cardTonor" onclick="sendAction('/mic/tonor/toggle')">
+                    <div class="mic-card-icon" id="iconTonor">🎙️</div>
+                    <div class="mic-card-title">TONOR TC-30</div>
+                    <div class="mic-card-badge" id="badgeTonor">SCANNING</div>
+                </div>
+
+                <div class="mic-card" id="cardUgreen" onclick="sendAction('/mic/ugreen/toggle')">
+                    <div class="mic-card-icon" id="iconUgreen">🎙️</div>
+                    <div class="mic-card-title">UGREEN WEBCAM</div>
+                    <div class="mic-card-badge" id="badgeUgreen">SCANNING</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column 2: Button Box / Macro Deck -->
+        <div class="card deck-card">
+            <div class="card-header">
+                <div class="card-title"><span class="card-title-icon">🎛️</span> BUTTON BOX MACROS</div>
+                <div class="card-subtext" id="lblDeckProfile">STREAM DECK</div>
+            </div>
+
+            <!-- Dynamic Deck Button Grid -->
+            <div class="deck-grid" id="deckGridContainer">
+                <!-- Dynamically loaded from GamingRigController -->
+            </div>
+
+            <!-- Windows on PC Monitor (Moved from Column 3) -->
+            <div style="font-size: 0.72rem; font-weight: 800; color: var(--text-muted); margin-top: auto; margin-bottom: 3px; letter-spacing: 0.5px;">WINDOWS ON PC MONITOR</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;">
+                <button class="btn" id="btnPcControllerWindow" onclick="togglePcControllerWindow()" style="padding: 10px 6px; font-size: 0.8rem;">
+                    <span id="iconPcWindow">🖥️</span> <span id="textPcWindow">Show PC Window</span>
+                </button>
+                <button class="btn" id="btnPcWheelHudWindow" onclick="togglePcWheelHudWindow()" style="padding: 10px 6px; font-size: 0.8rem;">
+                    <span id="iconPcWheelHud">🏎️</span> <span id="textPcWheelHud">Open PC Wheel HUD</span>
+                </button>
+            </div>
+
+            <!-- Quick Sim Action Bar -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
+                <button class="btn" id="btnToggleXboxEmu" onclick="sendAction('/sim/arcade')" style="padding: 10px 6px; font-size: 0.78rem;">
+                    <span>🎮</span> Xbox 360 Emu
+                </button>
+                <button class="btn btn-purple" onclick="switchView('wheelhud')" style="padding: 10px 6px; font-size: 0.78rem;">
+                    <span>🏎️</span> Wheel HUD
+                </button>
+                <button class="btn btn-green" onclick="switchView('simhub')" style="padding: 10px 6px; font-size: 0.78rem;">
+                    <span>📊</span> SimHub
+                </button>
+            </div>
+        </div>
+
+        <!-- Column 3: Room & Peripherals Remote -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="card-title-icon">📺</span> ROOM & PERIPHERALS</div>
+                <div class="card-subtext" id="lblTvStatus">TV: STANDBY</div>
+            </div>
+
+            <!-- Samsung TV Keypad -->
+            <div style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); margin-bottom: 2px;">SAMSUNG TV CONTROL</div>
+            <div class="tv-keypad">
+                <button class="btn" onclick="sendAction('/tv/power')">
+                    <span>⏻</span> TV Power
+                </button>
+                <button class="btn" onclick="sendAction('/tv/mute')">
+                    <span>🔇</span> TV Mute
+                </button>
+                <button class="btn" onclick="sendAction('/tv/arc')">
+                    <span>🔄</span> HDMI / ARC
+                </button>
+                <button class="btn" onclick="sendAction('/tv/source')">
+                    <span>📺</span> Source Menu
+                </button>
+            </div>
+
+            <div class="vol-pair">
+                <button class="btn" onclick="sendAction('/tv/voldown')">TV Vol −</button>
+                <button class="btn" onclick="sendAction('/tv/volup')">TV Vol +</button>
+            </div>
+
+            <!-- Nanoleaf & PC Lighting -->
+            <div style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); margin-top: 6px; margin-bottom: 2px;">ROOM & AMBIENT LIGHTING</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button class="btn" id="btnNanoleafPower" onclick="sendAction('/nanoleaf/toggle')">
+                    <span>💡</span> Nanoleaf Power
+                </button>
+                <button class="btn btn-cyan" id="btnSyncRgb" onclick="sendAction('/nanoleaf/syncpc/toggle')" title="Toggle live Nanoleaf Master -> PC & Razer OpenRGB smooth gradient sync">
+                    <span>🌈</span> NL → PC Sync
+                </button>
+            </div>
+
+            <div class="nanoleaf-scene-box" style="margin-top: 6px;">
+                <select id="selectNanoleafScene" onchange="setNanoleafScene(this.value)" class="scene-select" title="Nanoleaf Lighting Scene">
+                    <option value="">-- Select Nanoleaf Scene --</option>
+                </select>
+            </div>
+
+            <!-- Nanoleaf Brightness Control -->
+            <div class="volume-control-box" style="margin-top: 6px; padding: 8px 10px; gap: 6px;">
+                <div class="volume-meta" style="font-size: 0.72rem;">
+                    <span>💡 NANOLEAF BRIGHTNESS</span>
+                    <span id="lblNanoleafBrightness">100%</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <button class="vol-btn" onclick="stepNanoleafBrightness(-10)" style="width: 32px; height: 32px; font-size: 0.95rem;">−</button>
+                    <input type="range" class="volume-slider" id="nanoleafBrightnessSlider" min="0" max="100" value="100" onchange="setNanoleafBrightness(this.value)" oninput="updateNanoleafBrightnessLabel(this.value)">
+                    <button class="vol-btn" onclick="stepNanoleafBrightness(10)" style="width: 32px; height: 32px; font-size: 0.95rem;">+</button>
+                </div>
+            </div>
+
+            <!-- Nanoleaf Desktop App Launcher (Pegboard & Desktop Sync) -->
+            <button class="btn" id="btnNanoleafApp" onclick="sendAction('/nanoleaf/app')" style="margin-top: 6px; padding: 9px; font-size: 0.78rem;" title="Launch or Focus Nanoleaf Desktop App on PC (Controls Pegboard & Screen Mirror)">
+                <span>🖥️</span> Open Nanoleaf Desktop App (Pegboard)
+            </button>
+
+            <!-- Nanoleaf Quick Colors (OpenAPI + NL -> PC Sync) -->
+            <div class="nl-color-bar" id="nlColorBar" title="Quick Solid Colors (Nanoleaf + NL->PC Sync)">
+                <button class="nl-swatch" data-hex="#00F0FF" style="background:#00F0FF;" onclick="setNanoleafColor('#00F0FF')" title="Cyan"></button>
+                <button class="nl-swatch" data-hex="#FF1E00" style="background:#FF1E00;" onclick="setNanoleafColor('#FF1E00')" title="F1 Red"></button>
+                <button class="nl-swatch" data-hex="#FF5A00" style="background:#FF5A00;" onclick="setNanoleafColor('#FF5A00')" title="Amber Orange"></button>
+                <button class="nl-swatch" data-hex="#A855F7" style="background:#A855F7;" onclick="setNanoleafColor('#A855F7')" title="Purple"></button>
+                <button class="nl-swatch" data-hex="#00E676" style="background:#00E676;" onclick="setNanoleafColor('#00E676')" title="Neon Green"></button>
+                <button class="nl-swatch" data-hex="#2979FF" style="background:#2979FF;" onclick="setNanoleafColor('#2979FF')" title="Electric Blue"></button>
+                <button class="nl-swatch" data-hex="#FFD28A" style="background:#FFD28A;" onclick="setNanoleafColor('#FFD28A')" title="Warm White"></button>
+                <label class="nl-color-picker-wrap" title="Pick Custom Color">
+                    <input type="color" id="nlCustomColorPicker" value="#00F0FF" onchange="setNanoleafColor(this.value)">
+                </label>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tablet Native Wheel HUD View -->
+    <main id="viewWheelHud">
+        <!-- Top HUD Bar: Shift Lights (15 LEDs) -->
+        <div class="hud-top-bar">
+            <div class="hud-wheel-badge">
+                <span id="hudWheelName">FORMULA V2.5</span>
+                <button class="btn" onclick="sendAction('/wheel/profile/toggle')" style="padding: 4px 10px; font-size: 0.72rem;">Switch Wheel ▾</button>
+            </div>
+
+            <!-- RPM Rev Shift Lights (15 LEDs) -->
+            <div class="rev-led-bar" id="revLedBar">
+                <div class="rev-led led-green" id="led0"></div>
+                <div class="rev-led led-green" id="led1"></div>
+                <div class="rev-led led-green" id="led2"></div>
+                <div class="rev-led led-green" id="led3"></div>
+                <div class="rev-led led-green" id="led4"></div>
+                <div class="rev-led led-red" id="led5"></div>
+                <div class="rev-led led-red" id="led6"></div>
+                <div class="rev-led led-red" id="led7"></div>
+                <div class="rev-led led-red" id="led8"></div>
+                <div class="rev-led led-red" id="led9"></div>
+                <div class="rev-led led-blue" id="led10"></div>
+                <div class="rev-led led-blue" id="led11"></div>
+                <div class="rev-led led-blue" id="led12"></div>
+                <div class="rev-led led-blue" id="led13"></div>
+                <div class="rev-led led-blue" id="led14"></div>
+            </div>
+
+            <button class="btn btn-red" onclick="switchView('dashboard')" style="padding: 6px 14px; font-size: 0.8rem;">
+                ✕ Back to Dashboard
+            </button>
+        </div>
+
+        <!-- Telemetry Main Cockpit Cluster -->
+        <div class="hud-cluster-row">
+            <!-- Left Pedal: Throttle -->
+            <div class="pedal-gauge-card">
+                <div class="pedal-label">THROTTLE</div>
+                <div class="pedal-bar-track">
+                    <div class="pedal-bar-fill fill-throttle" id="barThrottle" style="height: 0%;"></div>
+                </div>
+                <div class="pedal-val" id="valThrottle">0%</div>
+            </div>
+
+            <!-- Center: Wheel Graphic & Digital Dashboard -->
+            <div class="hud-center-stage">
+                <!-- Digital Readout Box -->
+                <div class="hud-digital-readout">
+                    <div class="hud-readout-item">
+                        <div class="hud-big-num" id="hudSpeed">0</div>
+                        <div class="hud-unit">KM/H</div>
+                    </div>
+
+                    <div class="hud-readout-item">
+                        <div class="hud-gear-num" id="hudGear">N</div>
+                        <div class="hud-unit">GEAR</div>
+                    </div>
+
+                    <div class="hud-readout-item">
+                        <div class="hud-big-num" id="hudSteer">0°</div>
+                        <div class="hud-unit">STEERING</div>
+                    </div>
+                </div>
+
+                <!-- Steering Wheel Graphical Display -->
+                <div class="hud-wheel-display-box">
+                    <img id="hudWheelImage" src="/img/wheel/formula" class="hud-wheel-img" alt="Fanatec Steering Wheel">
+                </div>
+
+                <!-- Force Feedback & Shaker Activity Bar -->
+                <div class="shaker-meter-box">
+                    <span>FORCE FEEDBACK / BASS SHAKER:</span>
+                    <div class="shaker-track">
+                        <div class="shaker-fill" id="barShaker" style="width: 0%;"></div>
+                    </div>
+                    <span id="valShaker">0%</span>
+                </div>
+            </div>
+
+            <!-- Right Pedal: Brake -->
+            <div class="pedal-gauge-card">
+                <div class="pedal-label">BRAKE</div>
+                <div class="pedal-bar-track">
+                    <div class="pedal-bar-fill fill-brake" id="barBrake" style="height: 0%;"></div>
+                </div>
+                <div class="pedal-val" id="valBrake">0%</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- SimHub Dash View -->
+    <main id="viewSimHub" style="display: none; flex-direction: column; gap: 10px; padding: 12px 16px; flex: 1;">
+        <div class="hud-top-bar" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 0.95rem; font-weight: 900; color: var(--green);">📊 SIMHUB DASHBOARD & TELEMETRY</span>
+                <span class="badge badge-off" id="simhubViewBadge">OFFLINE</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button class="btn btn-green" onclick="sendAction('/sim/simhub/launch')" style="padding: 6px 12px; font-size: 0.78rem;">
+                    🖥️ Show on PC
+                </button>
+                <button class="btn btn-cyan" onclick="openSimHubExternal()" style="padding: 6px 12px; font-size: 0.78rem;">
+                    🌐 Open Fullscreen
+                </button>
+                <button class="btn" onclick="reloadSimHubFrame()" style="padding: 6px 12px; font-size: 0.78rem;">
+                    🔄 Reload
+                </button>
+                <button class="btn btn-red" onclick="switchView('dashboard')" style="padding: 6px 14px; font-size: 0.78rem;">
+                    ✕ Back to Dashboard
+                </button>
+            </div>
+        </div>
+
+        <div id="simhubFrameContainer" style="flex: 1; border-radius: 12px; overflow: hidden; background: #070a0f; border: 1px solid var(--border-dim); position: relative; min-height: 520px; display: flex; flex-direction: column;">
+            <!-- Offline state banner when SimHub is not running -->
+            <div id="simhubOfflineOverlay" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 420px; gap: 14px; text-align: center; padding: 24px;">
+                <div style="font-size: 3.2rem;">📊</div>
+                <div style="font-size: 1.25rem; font-weight: 800; color: #fff;">SIMHUB IS CURRENTLY OFFLINE</div>
+                <div style="color: var(--text-muted); max-width: 480px; font-size: 0.85rem; line-height: 1.4;">
+                    SimHub web server is hosted on port 8888. Start SimHub on your PC to load live race dashboards, leaderboards, and telemetry directly inside this tablet screen.
+                </div>
+                <button class="btn btn-green" onclick="sendAction('/sim/simhub/launch')" style="padding: 12px 26px; font-size: 0.95rem; font-weight: 800;">
+                    🚀 Launch SimHub on PC
+                </button>
+            </div>
+
+            <!-- Live SimHub Web Dashboard Iframe -->
+            <iframe id="simhubFrame" src="" style="width: 100%; height: 100%; flex: 1; border: none; display: none; min-height: 520px;" allowfullscreen></iframe>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-status-text" id="lblFooterStatus">Ready. Connecting to controller...</div>
+        <div id="lblConnectionInfo">GALAXY TAB COCKPIT TOUCH</div>
+    </footer>
+
+    <!-- Script -->
+    <script>
+        let wakeLock = null;
+        let isScreenAwake = true;
+        let lastStatus = null;
+        let isPolling = false;
+        let currentView = 'dashboard';
+        let pollTimer = null;
+
+        // Tactile Haptic Vibration
+        function haptic() {
+            try {
+                if (navigator.vibrate) {
+                    navigator.vibrate(12);
+                }
+            } catch (e) {}
+        }
+
+        // View Switcher between Dashboard, Tablet Wheel HUD, and SimHub Web Dash
+        function switchView(view) {
+            haptic();
+            currentView = view;
+            const viewDash = document.getElementById('viewDashboard');
+            const viewHud = document.getElementById('viewWheelHud');
+            const viewSim = document.getElementById('viewSimHub');
+            const tabDash = document.getElementById('tabDashboard');
+            const tabHud = document.getElementById('tabWheelHud');
+            const tabSim = document.getElementById('tabSimHub');
+
+            if (viewDash) viewDash.style.display = (view === 'dashboard') ? 'grid' : 'none';
+            if (viewHud) viewHud.style.display = (view === 'wheelhud') ? 'flex' : 'none';
+            if (viewSim) viewSim.style.display = (view === 'simhub') ? 'flex' : 'none';
+
+            if (tabDash) tabDash.classList.toggle('active', view === 'dashboard');
+            if (tabHud) tabHud.classList.toggle('active', view === 'wheelhud');
+            if (tabSim) tabSim.classList.toggle('active', view === 'simhub');
+
+            if (view === 'simhub') {
+                loadSimHubFrame();
+            }
+
+            // Immediately poll to render state in new view
+            fetchStatus();
+        }
+
+        function getSimHubUrl() {
+            const host = window.location.hostname || '127.0.0.1';
+            return 'http://' + host + ':8888/';
+        }
+
+        function loadSimHubFrame() {
+            const frame = document.getElementById('simhubFrame');
+            const overlay = document.getElementById('simhubOfflineOverlay');
+            const isRunning = lastStatus && lastStatus.hardware && lastStatus.hardware.simhubRunning;
+
+            if (isRunning) {
+                const url = getSimHubUrl();
+                if (frame && (!frame.src || frame.src === '' || frame.src === 'about:blank' || frame.src.indexOf(':8888') < 0)) {
+                    frame.src = url;
+                }
+                if (frame) frame.style.display = 'block';
+                if (overlay) overlay.style.display = 'none';
+            } else {
+                if (frame) frame.style.display = 'none';
+                if (overlay) overlay.style.display = 'flex';
+            }
+        }
+
+        function reloadSimHubFrame() {
+            haptic();
+            const frame = document.getElementById('simhubFrame');
+            if (frame) frame.src = getSimHubUrl();
+        }
+
+        function openSimHubExternal() {
+            haptic();
+            window.open(getSimHubUrl(), '_blank');
+        }
+
+        // Toggle PC Monitor Windows from Tablet
+        function togglePcControllerWindow() {
+            haptic();
+            const isVisible = lastStatus && lastStatus.pcWindows && lastStatus.pcWindows.controllerVisible;
+            if (isVisible) {
+                sendAction('/hud/hide');
+            } else {
+                sendAction('/hud/show');
+            }
+        }
+
+        function togglePcWheelHudWindow() {
+            haptic();
+            const isOpen = lastStatus && lastStatus.pcWindows && lastStatus.pcWindows.wheelHudOpen;
+            if (isOpen) {
+                sendAction('/hud/wheel/close');
+            } else {
+                sendAction('/hud/wheel');
+            }
+        }
+
+        // Screen Wake Lock API & Android App Screen Awake Bridge
+        async function requestWakeLock() {
+            try {
+                if (window.AndroidApp && typeof AndroidApp.setScreenAwake === 'function') {
+                    AndroidApp.setScreenAwake(true);
+                    updateWakeLockUI(true);
+                    localStorage.setItem('screen_awake', 'true');
+                    return;
+                }
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    updateWakeLockUI(true);
+                    localStorage.setItem('screen_awake', 'true');
+                    wakeLock.addEventListener('release', () => {
+                        updateWakeLockUI(false);
+                    });
+                } else {
+                    updateWakeLockUI(true);
+                    localStorage.setItem('screen_awake', 'true');
+                }
+            } catch (err) {
+                console.log('Wake Lock request failed:', err);
+                updateWakeLockUI(false);
+            }
+        }
+
+        function sleepTabletScreen() {
+            haptic();
+            if (window.AndroidApp && typeof AndroidApp.sleepScreen === 'function') {
+                AndroidApp.sleepScreen();
+            }
+            sendAction('/tablet/sleep');
+        }
+
+        function releaseWakeLock() {
+            if (window.AndroidApp && typeof AndroidApp.setScreenAwake === 'function') {
+                AndroidApp.setScreenAwake(false);
+            }
+            if (wakeLock) {
+                wakeLock.release().catch(() => {});
+                wakeLock = null;
+            }
+            localStorage.setItem('screen_awake', 'false');
+            updateWakeLockUI(false);
+        }
+
+        function toggleWakeLock() {
+            haptic();
+            const btn = document.getElementById('btnWakeLock');
+            const isActive = btn && btn.classList.contains('active');
+            if (isActive) {
+                releaseWakeLock();
+            } else {
+                requestWakeLock();
+            }
+        }
+
+        function updateWakeLockUI(active) {
+            const btn = document.getElementById('btnWakeLock');
+            const txt = document.getElementById('wakeLockText');
+            if (btn && txt) {
+                if (active) {
+                    btn.classList.add('active');
+                    txt.textContent = 'ON';
+                } else {
+                    btn.classList.remove('active');
+                    txt.textContent = 'OFF';
+                }
+            }
+        }
+
+        function initScreenAwake() {
+            if (window.AndroidApp && typeof AndroidApp.isScreenAwake === 'function') {
+                const keepOn = AndroidApp.isScreenAwake();
+                updateWakeLockUI(keepOn);
+                if (keepOn) {
+                    AndroidApp.setScreenAwake(true);
+                }
+            } else {
+                const pref = localStorage.getItem('screen_awake');
+                if (pref === null || pref === 'true') {
+                    requestWakeLock();
+                } else {
+                    updateWakeLockUI(false);
+                }
+            }
+        }
+
+        // Re-acquire wake lock if page becomes visible again
+        document.addEventListener('visibilitychange', async () => {
+            if (document.visibilityState === 'visible') {
+                initScreenAwake();
+            }
+        });
+
+        // Fullscreen Toggle
+        function toggleFullscreen() {
+            haptic();
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // Action dispatcher with optimistic haptics
+        async function sendAction(route) {
+            haptic();
+            try {
+                const res = await fetch(route);
+                if (res.ok) {
+                    setTimeout(fetchStatus, 100);
+                }
+            } catch (err) {
+                console.error("Action error:", err);
+            }
+        }
+
+        // Volume slider action
+        function setVolumeLevel(val) {
+            haptic();
+            fetch('/audio/setvol?level=' + val);
+            const lbl = document.getElementById('lblVolumePercent');
+            if (lbl) lbl.textContent = val + '%';
+        }
+
+        // Nanoleaf scene selector action
+        function setNanoleafScene(val) {
+            if (!val) return;
+            haptic();
+            fetch('/nanoleaf/scene?name=' + encodeURIComponent(val))
+                .then(r => r.json())
+                .then(() => fetchStatus())
+                .catch(err => console.error("Nanoleaf scene error:", err));
+        }
+
+        // Nanoleaf brightness actions
+        function setNanoleafBrightness(val) {
+            haptic();
+            fetch('/nanoleaf/brightness?level=' + val);
+            const lbl = document.getElementById('lblNanoleafBrightness');
+            if (lbl) lbl.textContent = val + '%';
+        }
+
+        function updateNanoleafBrightnessLabel(val) {
+            const lbl = document.getElementById('lblNanoleafBrightness');
+            if (lbl) lbl.textContent = val + '%';
+        }
+
+        function stepNanoleafBrightness(delta) {
+            haptic();
+            const slider = document.getElementById('nanoleafBrightnessSlider');
+            if (!slider) return;
+            let current = parseInt(slider.value, 10) || 0;
+            let next = Math.max(0, Math.min(100, current + delta));
+            slider.value = next;
+            setNanoleafBrightness(next);
+        }
+
+        // Adaptive Polling scheduler: 80ms for ultra-smooth Wheel HUD, 800ms for Dashboard
+        function scheduleNextPoll() {
+            if (pollTimer) clearTimeout(pollTimer);
+            const delay = (currentView === 'wheelhud') ? 80 : 800;
+            pollTimer = setTimeout(fetchStatus, delay);
+        }
+
+        // Main Live Status Loop
+        async function fetchStatus() {
+            if (isPolling) return;
+            isPolling = true;
+            const t0 = performance.now();
+
+            try {
+                const res = await fetch('/status');
+                const t1 = performance.now();
+                const ping = Math.round(t1 - t0);
+                const pingEl = document.getElementById('pingMs');
+                const banner = document.getElementById('offlineBanner');
+                if (pingEl) pingEl.textContent = ping + ' ms';
+                if (banner) banner.style.display = 'none';
+
+                if (res.ok) {
+                    const data = await res.json();
+                    renderState(data);
+                }
+            } catch (err) {
+                const banner = document.getElementById('offlineBanner');
+                const pingEl = document.getElementById('pingMs');
+                if (banner) banner.style.display = 'block';
+                if (pingEl) pingEl.textContent = 'OFFLINE';
+            } finally {
+                isPolling = false;
+                scheduleNextPoll();
+            }
+        }
+
+        // Render live state
+        function renderState(data) {
+            if (!data) return;
+            lastStatus = data;
+
+            // 1. Profiles
+            const prof = (data.activeProfile || '').toLowerCase();
+            const btnMain = document.getElementById('btnProfMain');
+            const btnF1 = document.getElementById('btnProfF1');
+            const btnGalactic = document.getElementById('btnProfGalactic');
+
+            if (btnMain) btnMain.className = 'profile-btn' + (prof.includes('main') ? ' active-main' : '');
+            if (btnF1) btnF1.className = 'profile-btn' + (prof.includes('f1') ? ' active-f1' : '');
+            if (btnGalactic) btnGalactic.className = 'profile-btn' + (prof.includes('galactic') ? ' active-galactic' : '');
+
+            // 2. Hardware Badges
+            if (data.hardware) {
+                setHwBadge('hwFanatec', data.hardware.fanatecConnected, 'DD READY', 'OFFLINE');
+                setHwBadge('hwShaker', data.hardware.bassShakerConnected, 'READY', 'OFFLINE');
+                setHwBadge('hwSimhub', data.hardware.simhubRunning, 'RUNNING', 'OFFLINE');
+                setHwBadge('hwArcade', data.hardware.arcadeBridgeRunning, 'EMU ACTIVE', 'OFFLINE');
+
+                const btnXbox = document.getElementById('btnToggleXboxEmu');
+                if (btnXbox) {
+                    btnXbox.classList.toggle('active', !!data.hardware.arcadeBridgeRunning);
+                }
+            }
+
+            // 3. Audio & Volume
+            if (data.audio) {
+                const lblAudio = document.getElementById('lblActiveAudio');
+                if (lblAudio) lblAudio.textContent = data.audio.active || 'None';
+                setHwBadge('hwStage', data.audio.stageFound, 'ONLINE', 'OFFLINE');
+
+                // Master Volume
+                if (data.audio.masterVolume !== undefined) {
+                    const slider = document.getElementById('volSlider');
+                    const lblVol = document.getElementById('lblVolumePercent');
+                    if (slider && document.activeElement !== slider) slider.value = data.audio.masterVolume;
+                    if (lblVol) lblVol.textContent = data.audio.masterVolume + '%';
+                }
+
+                // 4. Spotify & Media Player
+                if (data.media) {
+                    const widget = document.getElementById('mediaWidget');
+                    const titleEl = document.getElementById('mediaTitle');
+                    const artistEl = document.getElementById('mediaArtist');
+                    const badgeEl = document.getElementById('mediaStatusBadge');
+                    const playIcon = document.getElementById('mediaPlayIcon');
+                    const btnPlay = document.getElementById('btnMediaPlay');
+                    const sourceText = document.getElementById('mediaSourceText');
+
+                    if (sourceText) {
+                        sourceText.textContent = (data.media.source || 'SPOTIFY').toUpperCase();
+                    }
+
+                    if (data.media.title && data.media.title.trim().length > 0) {
+                        if (titleEl) titleEl.textContent = data.media.title;
+                        if (artistEl) {
+                            let sub = data.media.artist || '';
+                            if (data.media.album && data.media.album.trim().length > 0) {
+                                sub += (sub ? ' • ' : '') + data.media.album;
+                            }
+                            artistEl.textContent = sub || 'Playing on PC';
+                        }
+                    } else if (data.media.available) {
+                        if (titleEl) titleEl.textContent = 'Spotify Open';
+                        if (artistEl) artistEl.textContent = 'Ready to play';
+                    } else {
+                        if (titleEl) titleEl.textContent = 'Spotify Offline';
+                        if (artistEl) artistEl.textContent = 'Tap 🎵 to Launch';
+                    }
+
+                    const isPlaying = !!data.media.isPlaying;
+                    if (widget) {
+                        widget.classList.toggle('playing', isPlaying);
+                    }
+                    if (badgeEl) {
+                        badgeEl.textContent = isPlaying ? 'PLAYING' : (data.media.available ? 'PAUSED' : 'STANDBY');
+                        badgeEl.className = 'media-badge ' + (isPlaying ? 'badge-playing' : 'badge-paused');
+                    }
+                    if (playIcon) {
+                        playIcon.textContent = isPlaying ? '⏸' : '▶';
+                    }
+                    if (btnPlay) {
+                        btnPlay.title = isPlaying ? 'Pause Track' : 'Play Track';
+                    }
+                }
+
+                // 4b. Inline YouTube Mini Player in Button Box Macros
+                if (data.youtube) {
+                    lastYouTubeState = data.youtube;
+                }
+                updateYouTubeMiniPlayer(lastYouTubeState);
+
+                // Output selection buttons
+                const btnAudioMain = document.getElementById('btnAudioMain');
+                const btnAudioF1 = document.getElementById('btnAudioF1');
+                if (btnAudioMain) {
+                    btnAudioMain.classList.toggle('active', !!data.audio.isMainActive);
+                }
+                if (btnAudioF1) {
+                    btnAudioF1.classList.toggle('active', !!data.audio.isF1Active);
+                }
+
+                // Atmos
+                const btnAtmos = document.getElementById('btnAtmos');
+                const lblAtmos = document.getElementById('lblAtmosStatus');
+                if (btnAtmos && lblAtmos) {
+                    btnAtmos.classList.toggle('active', !!data.audio.isAtmos);
+                    lblAtmos.textContent = data.audio.isAtmos ? 'ON' : 'OFF';
+                }
+
+                // Tonor Mic Card
+                const cardTonor = document.getElementById('cardTonor');
+                const badgeTonor = document.getElementById('badgeTonor');
+                const iconTonor = document.getElementById('iconTonor');
+                if (cardTonor && badgeTonor && iconTonor) {
+                    if (!data.audio.tonor || !data.audio.tonor.available) {
+                        cardTonor.className = 'mic-card';
+                        badgeTonor.textContent = 'N/A';
+                        iconTonor.textContent = '🎙️';
+                    } else if (data.audio.tonor.muted) {
+                        cardTonor.className = 'mic-card muted';
+                        badgeTonor.textContent = 'MUTED';
+                        iconTonor.textContent = '🔇';
+                    } else {
+                        cardTonor.className = 'mic-card live';
+                        badgeTonor.textContent = 'LIVE';
+                        iconTonor.textContent = '🎙️';
+                    }
+                }
+
+                // UGREEN Mic Card
+                const cardUgreen = document.getElementById('cardUgreen');
+                const badgeUgreen = document.getElementById('badgeUgreen');
+                const iconUgreen = document.getElementById('iconUgreen');
+                if (cardUgreen && badgeUgreen && iconUgreen) {
+                    if (!data.audio.ugreen || !data.audio.ugreen.available) {
+                        cardUgreen.className = 'mic-card';
+                        badgeUgreen.textContent = 'N/A';
+                        iconUgreen.textContent = '🎙️';
+                    } else if (data.audio.ugreen.muted) {
+                        cardUgreen.className = 'mic-card muted';
+                        badgeUgreen.textContent = 'OFF / MUTED';
+                        iconUgreen.textContent = '🔇';
+                    } else {
+                        cardUgreen.className = 'mic-card live';
+                        badgeUgreen.textContent = 'LIVE';
+                        iconUgreen.textContent = '🎙️';
+                    }
+                }
+            }
+
+            // 4. TV Status
+            if (data.tv) {
+                const lblTv = document.getElementById('lblTvStatus');
+                if (lblTv) lblTv.textContent = data.tv.statusText || ('TV: ' + (data.tv.powerState || 'STANDBY'));
+            }
+
+            // 4b. Nanoleaf Ambient Lighting & Scenes
+            if (data.nanoleaf) {
+                const btnNano = document.getElementById('btnNanoleafPower');
+                if (btnNano) {
+                    btnNano.classList.toggle('active', !!data.nanoleaf.isOn);
+                    btnNano.innerHTML = `<span>💡</span> Nanoleaf: <b>${data.nanoleaf.isOn ? 'ON' : 'OFF'}</b>`;
+                }
+
+                // Brightness slider synchronization
+                if (data.nanoleaf.brightness !== undefined) {
+                    const briSlider = document.getElementById('nanoleafBrightnessSlider');
+                    const lblBri = document.getElementById('lblNanoleafBrightness');
+                    if (briSlider && document.activeElement !== briSlider) {
+                        briSlider.value = data.nanoleaf.brightness;
+                    }
+                    if (lblBri && document.activeElement !== briSlider) {
+                        lblBri.textContent = data.nanoleaf.brightness + '%';
+                    }
+                }
+
+                const selectScene = document.getElementById('selectNanoleafScene');
+                if (selectScene && Array.isArray(data.nanoleaf.effects)) {
+                    const effects = data.nanoleaf.effects;
+                    const existingOptions = Array.from(selectScene.options).map(o => o.value).filter(v => v !== '');
+                    const isDifferent = effects.length !== existingOptions.length || effects.some((e, i) => e !== existingOptions[i]);
+                    
+                    if (isDifferent) {
+                        const curVal = selectScene.value || data.nanoleaf.selectedEffect || '';
+                        selectScene.innerHTML = '<option value="">-- Select Nanoleaf Scene --</option>';
+                        effects.forEach(effectName => {
+                            const opt = document.createElement('option');
+                            opt.value = effectName;
+                            opt.textContent = effectName;
+                            selectScene.appendChild(opt);
+                        });
+                        selectScene.value = curVal;
+                    }
+
+                    if (document.activeElement !== selectScene && data.nanoleaf.selectedEffect) {
+                        selectScene.value = data.nanoleaf.selectedEffect;
+                    }
+                }
+            }
+
+            if (data.lightingSync) {
+                const btnSync = document.getElementById('btnSyncRgb');
+                if (btnSync) {
+                    const on = !!data.lightingSync.enabled;
+                    btnSync.classList.toggle('active', on);
+                    if (on) {
+                        const cnt = data.lightingSync.syncedDeviceCount || 0;
+                        const label = data.lightingSync.openRgbConnected
+                            ? `NL → PC: <b>ON (${cnt})</b>`
+                            : `NL → PC: <b>WAIT</b>`;
+                        btnSync.innerHTML = `<span>🌈</span> ${label}`;
+                        if (data.lightingSync.currentHex) {
+                            btnSync.style.borderColor = data.lightingSync.currentHex;
+                        }
+                    } else {
+                        btnSync.innerHTML = `<span>🌈</span> NL → PC: <b>OFF</b>`;
+                        btnSync.style.borderColor = '';
+                    }
+                }
+            }
+
+            if (data.nanoleaf && data.nanoleaf.pcRgbHex) {
+                highlightActiveColorSwatch(data.nanoleaf.pcRgbHex);
+            }
+
+            // 5. Deck Buttons Grid
+            if (data.deckButtons && Array.isArray(data.deckButtons)) {
+                renderDeckButtons(data.deckButtons);
+            }
+
+            // 6. Windows on PC Monitor Smart Controls (Open / Close from Tablet)
+            if (data.pcWindows) {
+                const btnCtrl = document.getElementById('btnPcControllerWindow');
+                const textCtrl = document.getElementById('textPcWindow');
+                const iconCtrl = document.getElementById('iconPcWindow');
+
+                if (btnCtrl && textCtrl && iconCtrl) {
+                    if (data.pcWindows.controllerVisible) {
+                        btnCtrl.className = 'btn btn-amber active';
+                        textCtrl.textContent = 'Hide PC Window';
+                        iconCtrl.textContent = '🔻';
+                    } else {
+                        btnCtrl.className = 'btn';
+                        textCtrl.textContent = 'Show PC Window';
+                        iconCtrl.textContent = '🖥️';
+                    }
+                }
+
+                const btnHud = document.getElementById('btnPcWheelHudWindow');
+                const textHud = document.getElementById('textPcWheelHud');
+                const iconHud = document.getElementById('iconPcWheelHud');
+
+                if (btnHud && textHud && iconHud) {
+                    if (data.pcWindows.wheelHudOpen) {
+                        btnHud.className = 'btn btn-red active';
+                        textHud.textContent = 'Close PC Wheel HUD';
+                        iconHud.textContent = '✕';
+                    } else {
+                        btnHud.className = 'btn';
+                        textHud.textContent = 'Open PC Wheel HUD';
+                        iconHud.textContent = '🏎️';
+                    }
+                }
+            }
+
+            // 7. Tablet Wheel HUD Live Telemetry
+            if (data.wheel) {
+                const w = data.wheel;
+
+                // Wheel Profile Name & Image
+                const prof = (w.activeProfile || '').toLowerCase();
+                const isGt3 = prof.includes('gt3');
+                const hudWheelName = document.getElementById('hudWheelName');
+                const hudWheelImage = document.getElementById('hudWheelImage');
+
+                if (hudWheelName) {
+                    hudWheelName.textContent = isGt3 ? 'CSL ELITE GT3' : 'CLUBSPORT FORMULA V2.5';
+                }
+                if (hudWheelImage) {
+                    const expectedSrc = isGt3 ? '/img/wheel/gt3' : '/img/wheel/formula';
+                    if (!hudWheelImage.src.endsWith(expectedSrc)) {
+                        hudWheelImage.src = expectedSrc;
+                    }
+                }
+
+                // Throttle (0 - 255)
+                const thrRaw = typeof w.throttle === 'number' ? w.throttle : 0;
+                const thrPct = Math.min(100, Math.max(0, Math.round((thrRaw / 255) * 100)));
+                const barThrottle = document.getElementById('barThrottle');
+                const valThrottle = document.getElementById('valThrottle');
+                if (barThrottle) barThrottle.style.height = thrPct + '%';
+                if (valThrottle) valThrottle.textContent = thrPct + '%';
+
+                // Brake (0 - 255)
+                const brkRaw = typeof w.brake === 'number' ? w.brake : 0;
+                const brkPct = Math.min(100, Math.max(0, Math.round((brkRaw / 255) * 100)));
+                const barBrake = document.getElementById('barBrake');
+                const valBrake = document.getElementById('valBrake');
+                if (barBrake) barBrake.style.height = brkPct + '%';
+                if (valBrake) valBrake.textContent = brkPct + '%';
+
+                // Steering Angle (-32768 to +32767 -> -180° to +180°)
+                const steerRaw = typeof w.steer === 'number' ? w.steer : 0;
+                const steerDeg = Math.round((steerRaw / 32768) * 180);
+                const hudSteer = document.getElementById('hudSteer');
+                if (hudSteer) hudSteer.textContent = (steerDeg >= 0 ? '+' : '') + steerDeg + '°';
+                if (hudWheelImage) hudWheelImage.style.transform = 'rotate(' + steerDeg + 'deg)';
+
+                // 15 Shift LEDs (5 Green, 5 Red, 5 Blue Flashing)
+                const activeLeds = Math.min(15, Math.floor((thrPct / 100) * 15.5));
+                for (let i = 0; i < 15; i++) {
+                    const led = document.getElementById('led' + i);
+                    if (led) {
+                        led.classList.toggle('active', i < activeLeds);
+                    }
+                }
+
+                // Force Feedback / Rumble Shaker
+                const shakerRaw = typeof w.shaker === 'number' ? w.shaker : 0;
+                const shakerPct = Math.min(100, Math.max(0, Math.round((shakerRaw / 255) * 100)));
+                const barShaker = document.getElementById('barShaker');
+                const valShaker = document.getElementById('valShaker');
+                if (barShaker) barShaker.style.width = shakerPct + '%';
+                if (valShaker) valShaker.textContent = shakerPct + '%';
+
+                // Speed & Gear
+                const hudSpeed = document.getElementById('hudSpeed');
+                const hudGear = document.getElementById('hudGear');
+                if (hudSpeed) {
+                    hudSpeed.textContent = Math.round(thrPct * 2.6);
+                }
+                if (hudGear) {
+                    let g = 'N';
+                    if (thrPct > 82) g = '4';
+                    else if (thrPct > 58) g = '3';
+                    else if (thrPct > 32) g = '2';
+                    else if (thrPct > 3) g = '1';
+                    if (brkPct > 15 && thrPct < 5) g = 'N';
+                    hudGear.textContent = g;
+                }
+            }
+
+            // 8. SimHub View Synchronization
+            if (data.hardware) {
+                const isSimhubRunning = !!data.hardware.simhubRunning;
+                setHwBadge('simhubViewBadge', isSimhubRunning, 'RUNNING :8888', 'OFFLINE');
+                if (currentView === 'simhub') {
+                    const frame = document.getElementById('simhubFrame');
+                    const overlay = document.getElementById('simhubOfflineOverlay');
+                    if (isSimhubRunning) {
+                        if (overlay) overlay.style.display = 'none';
+                        if (frame) {
+                            frame.style.display = 'block';
+                            if (!frame.src || frame.src === '' || frame.src === 'about:blank' || frame.src.indexOf(':8888') < 0) {
+                                frame.src = getSimHubUrl();
+                            }
+                        }
+                    } else {
+                        if (frame) frame.style.display = 'none';
+                        if (overlay) overlay.style.display = 'flex';
+                    }
+                }
+            }
+
+            // 9. Footer Status
+            if (data.statusText) {
+                const footer = document.getElementById('lblFooterStatus');
+                if (footer) footer.textContent = data.statusText;
+            }
+        }
+
+        function setHwBadge(elementId, isActive, onText, offText) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            if (isActive) {
+                el.className = 'badge badge-on';
+                el.textContent = onText;
+            } else {
+                el.className = 'badge badge-off';
+                el.textContent = offText;
+            }
+        }
+
+        // Render Stream Deck Buttons (with inline YouTube Mini Player in YouTube's slot)
+        let cachedDeckHash = '';
+        let cachedDeckButtons = [];
+        let lastYouTubeState = null;
+        let ytMiniLaunchingUntil = 0;
+        let ytMiniDismissed = false;
+        let ytMiniLastPlaying = false;
+
+        function isYouTubeDeckBtn(btn) {
+            if (!btn) return false;
+            const lower = (btn.label || '').toLowerCase();
+            const cmd = (btn.command || '').toLowerCase();
+            return lower.includes('youtube') || cmd.includes('youtube.com') || cmd.includes('youtu.be');
+        }
+
+        function shouldShowYouTubeMiniPlayer(yt) {
+            const now = Date.now();
+            if (now < ytMiniLaunchingUntil) return true;
+            if (!yt) return false;
+            const active = !!(yt.available || yt.windowOpen || yt.isPlaying);
+            if (!active) {
+                ytMiniDismissed = false;
+                return false;
+            }
+            if (yt.isPlaying && !ytMiniLastPlaying) {
+                ytMiniDismissed = false;
+            }
+            return !ytMiniDismissed;
+        }
+
+        function buildYouTubeMiniPlayerDom(el, btn, idx, yt) {
+            el.className = 'deck-btn yt-mini-card';
+            el.style.borderColor = '';
+            el.style.backgroundImage = '';
+            el.onclick = null;
+
+            const now = Date.now();
+            const isLoading = now < ytMiniLaunchingUntil && !(yt && (yt.available || yt.windowOpen));
+            const isPlaying = !!(yt && yt.isPlaying);
+            if (isPlaying) el.classList.add('playing');
+
+            const statusText = isPlaying ? 'PLAYING' : (isLoading ? 'LOADING' : ((yt && yt.available) ? 'PAUSED' : 'READY'));
+            const dotClass = isPlaying ? 'playing' : (isLoading ? 'loading' : '');
+            const titleText = (yt && yt.title && yt.title.trim())
+                ? yt.title
+                : (isLoading ? 'Loading YouTube...' : 'YouTube Ready');
+            const subText = (yt && yt.artist && yt.artist.trim())
+                ? yt.artist
+                : (isLoading ? 'Opening on PC...' : 'Tap ▶ to Play / Pause');
+
+            el.innerHTML = `
+                <div class="yt-mini-header">
+                    <div class="yt-mini-brand">
+                        <span class="yt-mini-dot ${dotClass}" id="ytMiniDot"></span>
+                        <span id="ytMiniStatus">YT • ${statusText}</span>
+                    </div>
+                    <div class="yt-mini-hdr-actions">
+                        <button class="yt-mini-icon-btn" title="Focus / Open YouTube" onclick="event.stopPropagation(); ytMiniOpenWindow(${idx})">↗</button>
+                        <button class="yt-mini-icon-btn" title="Collapse Mini Player" onclick="event.stopPropagation(); ytMiniCollapse()">✕</button>
+                    </div>
+                </div>
+                <div class="yt-mini-info">
+                    <div class="yt-mini-title" id="ytMiniTitle">${escapeHtml(titleText)}</div>
+                    <div class="yt-mini-sub" id="ytMiniSub">${escapeHtml(subText)}</div>
+                </div>
+                <div class="yt-mini-controls">
+                    <button class="yt-ctrl-btn" title="Previous Video" onclick="event.stopPropagation(); sendAction('/youtube/prev')">⏮</button>
+                    <button class="yt-ctrl-btn yt-play-btn" id="ytMiniPlayBtn" title="Play / Pause YouTube" onclick="event.stopPropagation(); sendAction('/youtube/playpause')">${isPlaying ? '⏸' : '▶'}</button>
+                    <button class="yt-ctrl-btn" title="Next Video" onclick="event.stopPropagation(); sendAction('/youtube/next')">⏭</button>
+                </div>
+                <div class="yt-mini-seek">
+                    <button class="yt-ctrl-btn yt-seek-btn" title="Rewind 10s" onclick="event.stopPropagation(); sendAction('/youtube/rewind')">⏪ 10s</button>
+                    <button class="yt-ctrl-btn yt-seek-btn" title="Forward 10s" onclick="event.stopPropagation(); sendAction('/youtube/forward')">10s ⏩</button>
+                </div>
+            `;
+        }
+
+        function buildStandardDeckBtnDom(el, btn, idx) {
+            el.className = 'deck-btn';
+            const accent = btn.accentHex || '#00f0ff';
+            el.style.borderColor = accent;
+            el.style.backgroundImage = '';
+
+            let icon = '';
+            const lower = (btn.label || '').toLowerCase();
+            if (lower.includes('spotify')) icon = '🎵 ';
+            else if (lower.includes('youtube')) icon = '▶️ ';
+            else if (lower.includes('simhub')) icon = '📊 ';
+            else if (lower.includes('fanatec')) icon = '🏎️ ';
+            else if (lower.includes('crewchief')) icon = '📻 ';
+
+            if (btn.hasImage && btn.imageUrl) {
+                el.classList.add('deck-btn-has-art');
+                el.style.backgroundImage = `linear-gradient(180deg, rgba(8, 12, 18, 0.1) 0%, rgba(6, 9, 14, 0.9) 100%), url('${btn.imageUrl}')`;
+                el.innerHTML = `
+                    <div class="deck-art-badge">
+                        <span class="deck-btn-indicator" style="background: ${accent}; box-shadow: 0 0 8px ${accent};"></span>
+                        <span class="deck-art-label">${icon}${escapeHtml(btn.label)}</span>
+                    </div>
+                `;
+            } else {
+                el.innerHTML = `
+                    <div class="deck-btn-indicator" style="background: ${accent}; box-shadow: 0 0 8px ${accent};"></div>
+                    <div style="font-weight: 800; font-size: 0.92rem;">${icon}${escapeHtml(btn.label)}</div>
+                `;
+            }
+
+            if (isYouTubeDeckBtn(btn)) {
+                el.onclick = () => {
+                    ytMiniDismissed = false;
+                    ytMiniLaunchingUntil = Date.now() + 20000;
+                    sendAction('/deck/run?index=' + idx);
+                    updateYouTubeMiniPlayer(lastYouTubeState);
+                };
+            } else {
+                el.onclick = () => {
+                    sendAction('/deck/run?index=' + idx);
+                };
+            }
+        }
+
+        function ytMiniOpenWindow(idx) {
+            ytMiniLaunchingUntil = Date.now() + 12000;
+            sendAction('/deck/run?index=' + idx);
+        }
+
+        function ytMiniCollapse() {
+            ytMiniLaunchingUntil = 0;
+            ytMiniDismissed = true;
+            updateYouTubeMiniPlayer(lastYouTubeState);
+        }
+
+        function updateYouTubeMiniPlayer(yt) {
+            const container = document.getElementById('deckGridContainer');
+            if (!container) return;
+
+            const ytEl = container.querySelector('[data-yt-slot="1"]');
+            if (!ytEl) {
+                ytMiniLastPlaying = !!(yt && yt.isPlaying);
+                return;
+            }
+
+            const idx = parseInt(ytEl.getAttribute('data-deck-index'), 10);
+            const btn = cachedDeckButtons[idx];
+            const showMini = shouldShowYouTubeMiniPlayer(yt);
+            const currentlyMini = ytEl.classList.contains('yt-mini-card');
+
+            if (showMini && !currentlyMini) {
+                buildYouTubeMiniPlayerDom(ytEl, btn, idx, yt);
+            } else if (!showMini && currentlyMini) {
+                buildStandardDeckBtnDom(ytEl, btn, idx);
+            } else if (showMini && currentlyMini) {
+                const now = Date.now();
+                const isLoading = now < ytMiniLaunchingUntil && !(yt && (yt.available || yt.windowOpen));
+                const isPlaying = !!(yt && yt.isPlaying);
+                ytEl.classList.toggle('playing', isPlaying);
+
+                const dot = ytEl.querySelector('#ytMiniDot');
+                if (dot) {
+                    dot.className = 'yt-mini-dot ' + (isPlaying ? 'playing' : (isLoading ? 'loading' : ''));
+                }
+                const statusEl = ytEl.querySelector('#ytMiniStatus');
+                if (statusEl) {
+                    const st = isPlaying ? 'PLAYING' : (isLoading ? 'LOADING' : ((yt && yt.available) ? 'PAUSED' : 'READY'));
+                    statusEl.textContent = 'YT • ' + st;
+                }
+                const titleEl = ytEl.querySelector('#ytMiniTitle');
+                if (titleEl) {
+                    titleEl.textContent = (yt && yt.title && yt.title.trim())
+                        ? yt.title
+                        : (isLoading ? 'Loading YouTube...' : 'YouTube Ready');
+                }
+                const subEl = ytEl.querySelector('#ytMiniSub');
+                if (subEl) {
+                    subEl.textContent = (yt && yt.artist && yt.artist.trim())
+                        ? yt.artist
+                        : (isLoading ? 'Opening on PC...' : 'Tap ▶ to Play / Pause');
+                }
+                const playBtn = ytEl.querySelector('#ytMiniPlayBtn');
+                if (playBtn) {
+                    playBtn.textContent = isPlaying ? '⏸' : '▶';
+                }
+            }
+
+            ytMiniLastPlaying = !!(yt && yt.isPlaying);
+        }
+
+        function renderDeckButtons(buttons) {
+            cachedDeckButtons = buttons || [];
+            const hash = JSON.stringify(cachedDeckButtons);
+            if (hash === cachedDeckHash) return;
+            cachedDeckHash = hash;
+
+            const container = document.getElementById('deckGridContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            cachedDeckButtons.forEach((btn, idx) => {
+                const el = document.createElement('div');
+                el.setAttribute('data-deck-index', String(idx));
+                if (isYouTubeDeckBtn(btn)) {
+                    el.setAttribute('data-yt-slot', '1');
+                    if (shouldShowYouTubeMiniPlayer(lastYouTubeState)) {
+                        buildYouTubeMiniPlayerDom(el, btn, idx, lastYouTubeState);
+                    } else {
+                        buildStandardDeckBtnDom(el, btn, idx);
+                    }
+                } else {
+                    buildStandardDeckBtnDom(el, btn, idx);
+                }
+
+                container.appendChild(el);
+            });
+        }
+
+        // Nanoleaf Quick Colors
+        function setNanoleafColor(hex) {
+            if (!hex) return;
+            const norm = hex.startsWith('#') ? hex.toUpperCase() : ('#' + hex.toUpperCase());
+            highlightActiveColorSwatch(norm);
+            sendAction('/nanoleaf/color?hex=' + encodeURIComponent(norm));
+        }
+
+        function highlightActiveColorSwatch(hex) {
+            const norm = (hex || '').trim().toUpperCase();
+            const swatches = document.querySelectorAll('#nlColorBar .nl-swatch');
+            swatches.forEach(sw => {
+                const swHex = (sw.getAttribute('data-hex') || '').toUpperCase();
+                sw.classList.toggle('active', swHex === norm);
+            });
+            const picker = document.getElementById('nlCustomColorPicker');
+            if (picker && /^#[0-9A-F]{6}$/.test(norm) && document.activeElement !== picker) {
+                picker.value = norm;
+            }
+        }
+
+        function escapeHtml(str) {
+            return (str || '').replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag));
+        }
+
+        // Start polling and request wake lock on first user touch
+        window.addEventListener('DOMContentLoaded', () => {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            }
+            fetchStatus();
+            initScreenAwake();
+        });
+
+        window.addEventListener('touchstart', () => {
+            initScreenAwake();
+        }, { once: true });
+    </script>
+</body>
+</html>

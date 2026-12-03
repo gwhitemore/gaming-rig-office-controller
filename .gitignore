@@ -1,0 +1,22 @@
+# Runtime configuration (contains local device IPs, MACs, and API tokens)
+config.json
+
+# Compiled executables and installers
+*.exe
+*.exe.old
+*.apk
+*.idsig
+*.pdb
+
+# Android build artifacts and local debug keystore
+android/build/
+android/debug.keystore
+
+# IDE / OS clutter
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.user
+*.suo

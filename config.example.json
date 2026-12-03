@@ -1,0 +1,242 @@
+{
+  "ActiveProfile": "Main Screen ONLY",
+  "MainAudioPattern": "Stage 360",
+  "F1AudioPattern": "SPDIF|S/PDIF|Optical|Sound Blaster",
+  "BassShakerPattern": "USB2.0|USB 2.0|USB Audio",
+  "DefaultMicPattern": "TONOR|TC30|TC-30",
+  "WebcamMicPattern": "UGREEN|Camera",
+  "Stage360StereoProperties": {},
+  "Stage360AtmosProperties": {},
+  "Stage360AtmosActive": true,
+  "SimHubPath": "C:\\Program Files (x86)\\SimHub\\SimHubWPF.exe",
+  "FanatecPath": "C:\\Program Files\\Fanatec\\FanatecUI\\UI\\Fanatec.exe",
+  "CrewChiefPath": "C:\\Program Files (x86)\\Britton IT Ltd\\CrewChiefV4\\CrewChiefV4.exe",
+  "MainGameLaunchUrl": "steam://rungameid/1085660",
+  "F1GameLaunchUrl": "steam://rungameid/3059520",
+  "NanoleafIp": "",
+  "NanoleafPort": 16021,
+  "NanoleafToken": "",
+  "NanoleafDeskScene": "",
+  "NanoleafF1Scene": "",
+  "AutoSwitchNanoleaf": true,
+  "DiscoveredNanoleafIps": [],
+  "PcRgbColorHex": "#FF5A00",
+  "PcRgbSource": "Gigabyte GCC",
+  "OpenRgbPath": "C:\\Program Files\\OpenRGB\\OpenRGB.exe",
+  "OpenRgbHost": "127.0.0.1",
+  "OpenRgbPort": 6742,
+  "AutoLaunchOpenRgb": true,
+  "NanoleafMasterSyncEnabled": true,
+  "NanoleafSyncTurnOffWhenOff": true,
+  "NanoleafSyncSpeed": 1,
+  "NanoleafSyncTintUi": true,
+  "SamsungTvIp": "",
+  "SamsungTvPort": 8002,
+  "SamsungTvToken": "",
+  "SamsungTvName": "Samsung TV",
+  "SamsungTvDefaultSource": "Cycle HDMI (Sky / FireTV / ARC)",
+  "DiscoveredSamsungTvIps": [],
+  "SamsungTvMac": "",
+  "SmartThingsToken": "",
+  "SmartThingsDeviceId": "",
+  "ArcadeBridgeAutoStart": true,
+  "ArcadeSteeringSensitivity": 2.5,
+  "ArcadeAntiDeadzonePercent": 25,
+  "ArcadeShakerGainPercent": 90,
+  "ArcadeShakerThrottleHum": true,
+  "ArcadeInvertPedals": true,
+  "ActiveWheelProfile": "Formula V2.5",
+  "ArcadeButtonMap_Formula": {
+    "1": "A",
+    "2": "B",
+    "3": "X",
+    "4": "Y",
+    "5": "RB",
+    "6": "LB",
+    "7": "Back",
+    "8": "Start",
+    "9": "LS",
+    "10": "RS",
+    "25": "LS",
+    "26": "RS"
+  },
+  "ArcadeLocationMap_Formula": {
+    "TOP-R INNER": 1,
+    "TOP-R MID": 4,
+    "TOP-R OUTER": 3,
+    "TOP-L INNER": 7,
+    "TOP-L MID": 12,
+    "TOP-L OUTER": 8,
+    "MID-L (VIEW)": 11,
+    "LOWER-L BTN": 9,
+    "LOWER-R BTN": 10,
+    "MID-R (MENU)": 2,
+    "JOYSTICK (LS)": 26,
+    "FUNKYSWITCH (RS)": 25
+  },
+  "ArcadeButtonMap_GT3": {
+    "1": "X",
+    "2": "A",
+    "3": "B",
+    "4": "Y",
+    "5": "RS",
+    "6": "DpadUp",
+    "7": "DpadDown",
+    "8": "RB",
+    "9": "Back",
+    "10": "LB",
+    "11": "Start",
+    "12": "LS"
+  },
+  "ArcadeLocationMap_GT3": {
+    "BTN N (VIEW)": 9,
+    "TOGGLE L (UP)": 7,
+    "TOGGLE L (DN)": 12,
+    "BTN Y": 4,
+    "BTN X": 1,
+    "FUNKYSWITCH (LS)": 5,
+    "SHIFTER L": 10,
+    "BTN P (MENU)": 11,
+    "TOGGLE R (UP)": 6,
+    "TOGGLE R (DN)": 6,
+    "BTN B": 3,
+    "BTN A": 2,
+    "SHIFTER R": 8,
+    "XBOX GUIDE": 25
+  },
+  "ArcadeButtonMap": {
+    "1": "A",
+    "2": "B",
+    "3": "X",
+    "4": "Y",
+    "5": "RB",
+    "6": "LB",
+    "7": "Back",
+    "8": "Start",
+    "9": "LS",
+    "10": "RS",
+    "25": "LS",
+    "26": "RS"
+  },
+  "ArcadeLocationMap": {
+    "TOP-R INNER": 1,
+    "TOP-R MID": 4,
+    "TOP-R OUTER": 3,
+    "TOP-L INNER": 7,
+    "TOP-L MID": 12,
+    "TOP-L OUTER": 8,
+    "MID-L (VIEW)": 11,
+    "LOWER-L BTN": 9,
+    "LOWER-R BTN": 10,
+    "MID-R (MENU)": 2,
+    "JOYSTICK (LS)": 26,
+    "FUNKYSWITCH (RS)": 25
+  },
+  "WindowX": 1752,
+  "WindowY": 331,
+  "AlwaysOnTop": true,
+  "StartWithWindows": true,
+  "StartMinimizedToTray": true,
+  "LockCursorOffStage360": true,
+  "AutoManageSimApps": true,
+  "SyncPhysicalStreamDeck": true,
+  "WebhookPort": 17500,
+  "SavedMonitorSnapshots": {
+    "Main Screen ONLY": {
+      "ProfileName": "Main Screen ONLY",
+      "PathCount": 2,
+      "ModeCount": 4,
+      "PathsBase64": "qHsBAAAAAAAAAAAAAQAAAAEAAACoewEAAAAAAAADAAAAAAAACgAAAAEAAAABAAAApQAAAAEAAAABAAAAAQAAAAEAAAABAAAAqHsBAAAAAAABAAAAAwAAAAEAAACoewEAAAAAAAkDAAACAAAABQAAAAEAAAABAAAAHgAAAAEAAAABAAAAAQAAAAEAAAABAAAA",
+      "ModesBase64": "AgAAAAADAACoewEAAAAAADBPbzQAAAAAME9vNBAOAAClAAAAAQAAAHANAACgBQAAEA4AAMkFAAD/AAAAAQAAAAEAAAAAAAAAqHsBAAAAAABwDQAAoAUAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAACQMAAKh7AQAAAAAAQNyzEQAAAABA3LMRMBEAAB4AAAABAAAAAA8AAHAIAAAwEQAAyggAABkAAAABAAAAAQAAAAEAAACoewEAAAAAAAAPAABwCAAABAAAAHANAACQ9///AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "CapturedUtc": "2026-12-03T20:00:20.896091Z"
+    }
+  },
+  "MainDeckButtons": [
+    {
+      "Label": "Destiny 2",
+      "ActionType": "url",
+      "Command": "steam://rungameid/1085660",
+      "AccentHex": "#00F0FF",
+      "ImagePath": ""
+    },
+    {
+      "Label": "F1 25",
+      "ActionType": "url",
+      "Command": "steam://rungameid/3059520",
+      "AccentHex": "#FF1E00",
+      "ImagePath": ""
+    },
+    {
+      "Label": "Galactic Racer",
+      "ActionType": "url",
+      "Command": "steam://rungameid/4078430",
+      "AccentHex": "#FFE81F",
+      "ImagePath": ""
+    },
+    {
+      "Label": "SimHub",
+      "ActionType": "internal",
+      "Command": "sim:simhub",
+      "AccentHex": "#00E676",
+      "ImagePath": ""
+    },
+    {
+      "Label": "Spotify",
+      "ActionType": "url",
+      "Command": "spotify:",
+      "AccentHex": "#1DB954",
+      "ImagePath": ""
+    },
+    {
+      "Label": "YouTube",
+      "ActionType": "url",
+      "Command": "https://www.youtube.com",
+      "AccentHex": "#FF0000",
+      "ImagePath": ""
+    }
+  ],
+  "F1DeckButtons": [
+    {
+      "Label": "F1 25",
+      "ActionType": "url",
+      "Command": "steam://rungameid/3059520",
+      "AccentHex": "#FF1E00",
+      "ImagePath": ""
+    },
+    {
+      "Label": "Galactic Racer",
+      "ActionType": "url",
+      "Command": "steam://rungameid/4078430",
+      "AccentHex": "#FFE81F",
+      "ImagePath": ""
+    },
+    {
+      "Label": "SimHub",
+      "ActionType": "internal",
+      "Command": "sim:simhub",
+      "AccentHex": "#00E676",
+      "ImagePath": ""
+    },
+    {
+      "Label": "Fanatec",
+      "ActionType": "internal",
+      "Command": "sim:fanatec",
+      "AccentHex": "#FF8C00",
+      "ImagePath": ""
+    },
+    {
+      "Label": "CrewChief",
+      "ActionType": "internal",
+      "Command": "sim:crewchief",
+      "AccentHex": "#00F0FF",
+      "ImagePath": ""
+    },
+    {
+      "Label": "Spotify",
+      "ActionType": "url",
+      "Command": "spotify:",
+      "AccentHex": "#1DB954",
+      "ImagePath": ""
+    }
+  ]
+}
