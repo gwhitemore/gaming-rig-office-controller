@@ -1,6 +1,8 @@
 # Gaming Rig & Office Controller
 
-A lightweight, self-hosted Windows desktop controller, LAN web cockpit, Android companion app, and macropad studio for managing a dual-purpose **PC office + sim racing rig**.
+This started as a home project to explore how to centrally manage the devices connected to my PC for sound, lighting, and multiple gaming scenarios.
+
+The idea is simple: **how can I swap between multiple monitors and sound environments with the fewest apps clicked and opened?** Instead of juggling Windows display settings, audio device menus, and separate vendor apps every time I switch from desk work to sim racing or couch/TV gaming, this takes a simple, single-click approach to bring everything into one place.
 
 Built directly against .NET Framework 4.x (`csc.exe`) and the Android SDK without heavy IDE solutions or external package managers.
 
